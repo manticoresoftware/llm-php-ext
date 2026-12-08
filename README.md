@@ -1,7 +1,7 @@
 # LLM PHP Extension
 
 PHP extension for talking to LLM providers, written in Rust on top of the
-[octolib](https://crates.io/crates/octolib) crate (pinned to `0.36.3`).
+[octolib](https://crates.io/crates/octolib) crate (version `0.59.0`).
 Provides completions, structured output and tool calling through a small
 object-oriented API.
 
@@ -274,16 +274,17 @@ complete(array|MessageCollection $messages): Response
 structured(?string $schema = null): StructuredBuilder
 withTools(?array $tools = null): ToolBuilder          // array of Tool objects
 withOptions(array $options): LLM
-setTemperature(float $t): LLM
 setMaxTokens(int $n): LLM
-setTopP(float $p): LLM
 setFrequencyPenalty(float $p): LLM
 setPresencePenalty(float $p): LLM
 ```
 
-`withOptions()` reads `temperature`, `max_tokens`, `top_p`, `frequency_penalty`,
-`presence_penalty`. Defaults: temperature `0.7`, max tokens `1000`, top_p `1.0`,
-penalties `0.0`. `top_k` is fixed at `50`.
+Octolib 0.59 uses provider defaults for sampling. When upgrading, remove calls to
+`setTemperature()` and `setTopP()`. Passing `temperature` or `top_p` to
+`withOptions()` throws `LLMValidationException`.
+
+`withOptions()` accepts `max_tokens` (default `1000`), `frequency_penalty`
+and `presence_penalty` (both default to `0.0`).
 
 `frequency_penalty` and `presence_penalty` are stored but never sent to the
 provider. There is no `timeout` option.

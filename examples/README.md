@@ -99,9 +99,9 @@ $tool = new Tool('get_weather', 'Get weather info', $params);
 ### Configuration
 
 ```php
-$llm->setTemperature(0.7)->setMaxTokens(1000)->setTopP(0.9);
+$llm->setMaxTokens(1000);
 
-$llm->withOptions(['temperature' => 0.7, 'max_tokens' => 1000]);
+$llm->withOptions(['max_tokens' => 1000]);
 ```
 
 `setFrequencyPenalty()` and `setPresencePenalty()` are accepted but never sent to

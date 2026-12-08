@@ -199,6 +199,7 @@ impl Tool {
             description: self.description.clone(),
             parameters: params_value,
             cache_control: None,
+            freeform: None,
         })
     }
 }
@@ -412,9 +413,7 @@ impl ToolResponse {
 #[php_class]
 pub struct ToolBuilder {
     model: String,
-    temperature: f64,
     max_tokens: u32,
-    top_p: f64,
     tools: Vec<Tool>,
     auto_execute: bool,
     runtime: Arc<Runtime>,
@@ -424,17 +423,13 @@ pub struct ToolBuilder {
 impl ToolBuilder {
     pub(crate) fn new(
         model: String,
-        temperature: f64,
         max_tokens: u32,
-        top_p: f64,
         tools: Vec<Tool>,
         runtime: Arc<Runtime>,
     ) -> Self {
         Self {
             model,
-            temperature,
             max_tokens,
-            top_p,
             tools,
             auto_execute: false,
             runtime,
@@ -459,15 +454,8 @@ impl ToolBuilder {
         let octo_tools: Result<Vec<_>, _> = this.tools.iter().map(|t| t.to_octo()).collect();
         let octo_tools = octo_tools?;
 
-        let params = ChatCompletionParams::new(
-            &messages_vec,
-            &model,
-            this.temperature,
-            this.top_p,
-            50,
-            this.max_tokens,
-        )
-        .with_tools(octo_tools);
+        let params = ChatCompletionParams::new(&messages_vec, &model, this.max_tokens)
+            .with_tools(octo_tools);
 
         let response = rt
             .block_on(async { provider.chat_completion(params).await })
@@ -524,15 +512,6 @@ impl ToolBuilder {
         auto: bool,
     ) -> &mut ZendClassObject<ToolBuilder> {
         self_.auto_execute = auto;
-        self_
-    }
-
-    /// Set temperature
-    pub fn set_temperature(
-        self_: &mut ZendClassObject<ToolBuilder>,
-        temperature: f64,
-    ) -> &mut ZendClassObject<ToolBuilder> {
-        self_.temperature = temperature;
         self_
     }
 

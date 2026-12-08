@@ -42,7 +42,6 @@ try {
     // Use structured builder
     $response = (new LLM('openai:gpt-4o-mini'))
         ->structured($schema)
-        ->setTemperature(0.8)
         ->complete($messages);
     
     echo "🤖 Assistant: " . $response->getContent() . "\n\n";

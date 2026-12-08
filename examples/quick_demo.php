@@ -25,10 +25,9 @@ echo "📝 Example 1: Simple Completion\n";
 echo str_repeat("-", 70) . "\n";
 
 $llm = new LLM('openai:gpt-4o-mini');
-$llm->setTemperature(0.7);
 $llm->setMaxTokens(100);
 
-echo "Model: openai:gpt-4o-mini | Temp: 0.7 | Max tokens: 100\n\n";
+echo "Model: openai:gpt-4o-mini | Max tokens: 100\n\n";
 
 $messages = new MessageCollection();
 $messages->addSystem('You are a helpful assistant. Be concise.');
@@ -161,9 +160,7 @@ echo str_repeat("-", 70) . "\n\n";
 $llm2 = new LLM('openai:gpt-4o-mini');
 
 // Method 1: Individual setters
-$llm2->setTemperature(0.9);
 $llm2->setMaxTokens(200);
-$llm2->setTopP(0.95);
 $llm2->setFrequencyPenalty(0.5);
 $llm2->setPresencePenalty(0.5);
 
@@ -172,17 +169,13 @@ echo "✓ Configuration set via individual methods\n";
 // Method 2: Batch options
 $llm3 = new LLM('openai:gpt-4o-mini');
 $llm3->withOptions([
-    'temperature' => 0.8,
-    'max_tokens' => 150,
-    'top_p' => 0.9
+    'max_tokens' => 150
 ]);
 
 echo "✓ Configuration set via withOptions()\n\n";
 
 echo "Available setters:\n";
-echo "  • setTemperature(float)      - Randomness (0.0-2.0)\n";
 echo "  • setMaxTokens(int)          - Max output length\n";
-echo "  • setTopP(float)             - Nucleus sampling (0.0-1.0)\n";
 echo "  • setFrequencyPenalty(float) - Reduce repetition (-2.0-2.0)\n";
 echo "  • setPresencePenalty(float)  - Encourage new topics (-2.0-2.0)\n";
 
@@ -198,7 +191,7 @@ echo "  ✓ Basic LLM completion\n";
 echo "  ✓ Multi-turn conversations with MessageCollection\n";
 echo "  ✓ Tool/function definitions for function calling\n";
 echo "  ✓ Structured output with JSON schema\n";
-echo "  ✓ Configuration options (temperature, tokens, etc.)\n";
+echo "  ✓ Configuring the output token limit\n";
 echo "  ✓ Token usage tracking\n\n";
 
 echo "Available Classes:\n";

@@ -13,9 +13,7 @@ use crate::llm_class::Usage;
 #[php_class]
 pub struct StructuredBuilder {
     model: String,
-    temperature: f64,
     max_tokens: u32,
-    top_p: f64,
     schema: Option<String>,
     format: String,
     runtime: Arc<Runtime>,
@@ -25,17 +23,13 @@ pub struct StructuredBuilder {
 impl StructuredBuilder {
     pub(crate) fn new(
         model: String,
-        temperature: f64,
         max_tokens: u32,
-        top_p: f64,
         schema: Option<String>,
         runtime: Arc<Runtime>,
     ) -> Self {
         Self {
             model,
-            temperature,
             max_tokens,
-            top_p,
             schema,
             format: "json".to_string(),
             runtime,
@@ -77,15 +71,8 @@ impl StructuredBuilder {
             StructuredOutputRequest::json()
         };
 
-        let params = ChatCompletionParams::new(
-            &messages_vec,
-            &model,
-            this.temperature,
-            this.top_p,
-            50,
-            this.max_tokens,
-        )
-        .with_structured_output(structured_request);
+        let params = ChatCompletionParams::new(&messages_vec, &model, this.max_tokens)
+            .with_structured_output(structured_request);
 
         let response = rt
             .block_on(async { provider.chat_completion(params).await })
@@ -132,15 +119,6 @@ impl StructuredBuilder {
         format: String,
     ) -> &mut ZendClassObject<StructuredBuilder> {
         self_.format = format;
-        self_
-    }
-
-    /// Set temperature
-    pub fn set_temperature(
-        self_: &mut ZendClassObject<StructuredBuilder>,
-        temperature: f64,
-    ) -> &mut ZendClassObject<StructuredBuilder> {
-        self_.temperature = temperature;
         self_
     }
 

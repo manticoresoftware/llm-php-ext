@@ -90,11 +90,9 @@ echo "   ✓ Calculator tool defined\n\n";
 echo "🤖 Step 2: Creating LLM instance...\n";
 
 $llm = new LLM('openai:gpt-4o-mini');
-$llm->setTemperature(0.7);
 $llm->setMaxTokens(500);
 
 echo "   ✓ Model: openai:gpt-4o-mini\n";
-echo "   ✓ Temperature: 0.7\n";
 echo "   ✓ Max tokens: 500\n\n";
 
 // ============================================================================

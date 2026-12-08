@@ -108,22 +108,6 @@ namespace {
         public function setPresencePenalty(float $penalty): \Llm {}
 
         /**
-         * Set temperature
-         *
-         * @param float $temperature
-         * @return \Llm
-         */
-        public function setTemperature(float $temperature): \Llm {}
-
-        /**
-         * Set top_p
-         *
-         * @param float $top_p
-         * @return \Llm
-         */
-        public function setTopP(float $top_p): \Llm {}
-
-        /**
          * Create a builder for structured output
          *
          * @param string|null $schema
@@ -396,14 +380,6 @@ namespace {
         public function setMaxTokens(int $max_tokens): \StructuredBuilder {}
 
         /**
-         * Set temperature
-         *
-         * @param float $temperature
-         * @return \StructuredBuilder
-         */
-        public function setTemperature(float $temperature): \StructuredBuilder {}
-
-        /**
          * Set format ('json' or 'json_schema')
          *
          * @param string $format
@@ -541,14 +517,6 @@ namespace {
          * @return \ToolBuilder
          */
         public function setMaxTokens(int $max_tokens): \ToolBuilder {}
-
-        /**
-         * Set temperature
-         *
-         * @param float $temperature
-         * @return \ToolBuilder
-         */
-        public function setTemperature(float $temperature): \ToolBuilder {}
 
         /**
          * Set all tools

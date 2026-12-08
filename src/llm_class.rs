@@ -6,7 +6,7 @@ use std::sync::Arc;
 use tokio::runtime::Runtime;
 
 use crate::convert::php_to_messages;
-use crate::error::IntoPhpException;
+use crate::error::{IntoPhpException, LLMValidationException};
 use crate::tool_builder::Tool;
 
 /// Get the environment variable prefix for a provider from a model string.
@@ -29,9 +29,7 @@ pub(crate) fn get_env_prefix(model: &str) -> String {
 #[allow(clippy::upper_case_acronyms)]
 pub struct LLM {
     model: String,
-    temperature: f64,
     max_tokens: u32,
-    top_p: f64,
     frequency_penalty: f32,
     presence_penalty: f32,
     runtime: Arc<Runtime>,
@@ -65,9 +63,7 @@ impl LLM {
 
         Ok(Self {
             model,
-            temperature: 0.7,
             max_tokens: 1000,
-            top_p: 1.0,
             frequency_penalty: 0.0,
             presence_penalty: 0.0,
             runtime,
@@ -84,14 +80,7 @@ impl LLM {
             .block_on(async { ProviderFactory::get_provider_for_model(&self.model) })
             .map_err(|e| e.into_php_exception())?;
 
-        let params = ChatCompletionParams::new(
-            &messages_vec,
-            &model,
-            self.temperature,
-            self.top_p,
-            50, // top_k
-            self.max_tokens,
-        );
+        let params = ChatCompletionParams::new(&messages_vec, &model, self.max_tokens);
 
         let response = rt
             .block_on(async { provider.chat_completion(params).await })
@@ -120,9 +109,7 @@ impl LLM {
     pub fn structured(&self, schema: Option<String>) -> PhpResult<StructuredBuilder> {
         Ok(StructuredBuilder::new(
             self.model.clone(),
-            self.temperature,
             self.max_tokens,
-            self.top_p,
             schema,
             self.runtime.clone(),
         ))
@@ -146,9 +133,7 @@ impl LLM {
 
         Ok(ToolBuilder::new(
             self.model.clone(),
-            self.temperature,
             self.max_tokens,
-            self.top_p,
             tools_vec,
             self.runtime.clone(),
         ))
@@ -158,33 +143,24 @@ impl LLM {
     pub fn with_options<'a>(
         self_: &'a mut ZendClassObject<LLM>,
         options: &PhpArray,
-    ) -> &'a mut ZendClassObject<LLM> {
-        let s = &mut *self_;
-        if let Some(temp) = options.get("temperature").and_then(|v| v.double()) {
-            s.temperature = temp;
+    ) -> PhpResult<&'a mut ZendClassObject<LLM>> {
+        for option in ["temperature", "top_p"] {
+            if options.get(option).is_some() {
+                return Err(PhpException::from_class::<LLMValidationException>(format!(
+                    "Sampling option '{option}' is no longer supported"
+                )));
+            }
         }
         if let Some(tokens) = options.get("max_tokens").and_then(|v| v.long()) {
-            s.max_tokens = tokens as u32;
-        }
-        if let Some(top_p) = options.get("top_p").and_then(|v| v.double()) {
-            s.top_p = top_p;
+            self_.max_tokens = tokens as u32;
         }
         if let Some(fp) = options.get("frequency_penalty").and_then(|v| v.double()) {
-            s.frequency_penalty = fp as f32;
+            self_.frequency_penalty = fp as f32;
         }
         if let Some(pp) = options.get("presence_penalty").and_then(|v| v.double()) {
-            s.presence_penalty = pp as f32;
+            self_.presence_penalty = pp as f32;
         }
-        self_
-    }
-
-    /// Set temperature
-    pub fn set_temperature(
-        self_: &mut ZendClassObject<LLM>,
-        temperature: f64,
-    ) -> &mut ZendClassObject<LLM> {
-        self_.temperature = temperature;
-        self_
+        Ok(self_)
     }
 
     /// Set max tokens
@@ -193,12 +169,6 @@ impl LLM {
         max_tokens: i64,
     ) -> &mut ZendClassObject<LLM> {
         self_.max_tokens = max_tokens as u32;
-        self_
-    }
-
-    /// Set top_p
-    pub fn set_top_p(self_: &mut ZendClassObject<LLM>, top_p: f64) -> &mut ZendClassObject<LLM> {
-        self_.top_p = top_p;
         self_
     }
 

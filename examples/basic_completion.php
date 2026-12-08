@@ -17,10 +17,9 @@ echo str_repeat("=", 50) . "\n\n";
 
 try {
     $llm = new LLM('openai:gpt-4o-mini');
-    $llm->setTemperature(0.7);
     $llm->setMaxTokens(100);
     
-    echo "Model: openai:gpt-4o-mini | Temp: 0.7 | Max tokens: 100\n\n";
+    echo "Model: openai:gpt-4o-mini | Max tokens: 100\n\n";
     
     $messages = new MessageCollection();
     $messages->addSystem('You are a helpful assistant. Be concise.');
