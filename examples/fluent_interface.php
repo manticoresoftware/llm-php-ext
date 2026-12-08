@@ -22,9 +22,7 @@ try {
     
     // Create LLM with fluent configuration - all methods return $this
     $response = (new LLM('openai:gpt-4o-mini'))
-        ->setTemperature(0.8)
         ->setMaxTokens(100)
-        ->setTopP(0.9)
         ->setFrequencyPenalty(0.1)
         ->setPresencePenalty(0.1)
         ->complete($messages);

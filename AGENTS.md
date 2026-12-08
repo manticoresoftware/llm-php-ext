@@ -3,7 +3,7 @@
 ## What is this?
 
 A PHP extension written in Rust via [ext-php-rs](https://github.com/davidcole1340/ext-php-rs)
-that wraps the [octolib](https://github.com/muvon/octolib) crate (pinned to `0.36.3`,
+that wraps the [octolib](https://github.com/muvon/octolib) crate (version `0.59.0`,
 built with `default-features = false, features = ["llm"]` — chat only, no
 embeddings/reranking/media).
 
@@ -68,7 +68,7 @@ Every call follows the same three steps:
 
 ```rust
 let (provider, model) = ProviderFactory::get_provider_for_model(&self.model)?;
-let params = ChatCompletionParams::new(&messages, &model, temperature, top_p, 50, max_tokens);
+let params = ChatCompletionParams::new(&messages, &model, max_tokens);
 let response = runtime.block_on(provider.chat_completion(params))?;
 ```
 
@@ -101,9 +101,8 @@ Consequences worth remembering:
 
 ### Responses API vs Chat Completions
 
-In octolib 0.36.3 the `openai:` and `xai:` prefixes speak the OpenAI **Responses
-API** (`/v1/responses`); everything else OpenAI-flavoured speaks Chat Completions
-via `openai_compat.rs`. There is no flag to downgrade `openai:` to Chat
+The `openai:` and `xai:` prefixes speak the OpenAI **Responses
+API** (`/v1/responses`). There is no flag to downgrade `openai:` to Chat
 Completions. The `local:` provider is the OpenAI-compatible Chat Completions
 path and accepts any model name and any URL.
 
@@ -138,11 +137,11 @@ Return `&mut ZendClassObject<Self>` rather than `Self` so the same object is
 returned to PHP and chaining works:
 
 ```rust
-pub fn set_temperature(
+pub fn set_max_tokens(
     self_: &mut ZendClassObject<LLM>,
-    temperature: f64,
+    max_tokens: i64,
 ) -> &mut ZendClassObject<LLM> {
-    self_.temperature = temperature;
+    self_.max_tokens = max_tokens as u32;
     self_
 }
 ```

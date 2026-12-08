@@ -41,21 +41,29 @@ class LLMTest {
         TestAssert::assertInstanceOf('LLM', $llm);
     }
     
-    public static function testSetTemperature(): void {
+    public static function testSamplingOptionsRejected(): void {
         $llm = new LLM('openai:gpt-4o');
-        $result = $llm->setTemperature(0.8);
-        TestAssert::assertInstanceOf('LLM', $result);
+        foreach (['temperature', 'top_p'] as $option) {
+            try {
+                $llm->withOptions([$option => 0.5]);
+            } catch (LLMValidationException $e) {
+                TestAssert::assertEquals("Sampling option '$option' is no longer supported", $e->getMessage());
+                continue;
+            }
+            throw new TestAssert("Expected $option to raise LLMValidationException");
+        }
     }
-    
+
+    public static function testSamplingSettersRemoved(): void {
+        foreach ([LLM::class, StructuredBuilder::class, ToolBuilder::class] as $class) {
+            TestAssert::assert(!method_exists($class, 'setTemperature'), "$class still exposes setTemperature");
+        }
+        TestAssert::assert(!method_exists(LLM::class, 'setTopP'), 'LLM still exposes setTopP');
+    }
+
     public static function testSetMaxTokens(): void {
         $llm = new LLM('openai:gpt-4o');
         $result = $llm->setMaxTokens(500);
-        TestAssert::assertInstanceOf('LLM', $result);
-    }
-    
-    public static function testSetTopP(): void {
-        $llm = new LLM('openai:gpt-4o');
-        $result = $llm->setTopP(0.9);
         TestAssert::assertInstanceOf('LLM', $result);
     }
     
@@ -73,12 +81,8 @@ class LLMTest {
     
     public static function testWithOptions(): void {
         $llm = new LLM('openai:gpt-4o');
-        $result = $llm->withOptions([
-            'temperature' => 0.7,
-            'max_tokens' => 1000,
-            'top_p' => 0.9
-        ]);
-        TestAssert::assertInstanceOf('LLM', $result);
+        $result = $llm->withOptions(['max_tokens' => 1000]);
+        TestAssert::assertEquals($llm, $result);
     }
     
     public static function testStructuredBuilder(): void {

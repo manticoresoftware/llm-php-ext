@@ -57,9 +57,8 @@ try {
     
     echo "👤 User: What is the exact current time in Tokyo, Japan?\n\n";
     
-    // Step 2: First completion with low temperature for deterministic behavior
+    // Step 2: Request a completion with the time tool
     $toolBuilder = (new LLM('openai:gpt-4o'))
-        ->setTemperature(0.0)
         ->withTools([$timeTool]);
     
     $response = $toolBuilder->complete($messages);

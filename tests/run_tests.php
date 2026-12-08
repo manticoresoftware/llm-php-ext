@@ -137,22 +137,9 @@ $runner->addTest('LLM instantiation', function() {
     TestAssert::assertInstanceOf('LLM', $llm);
 });
 
-$runner->addTest('LLM setters', function() {
-    $llm = new LLM('openai:gpt-4o');
-    // Setters return null, not $this, so no chaining
-    $llm->setTemperature(0.8);
-    $llm->setMaxTokens(500);
-    $llm->setTopP(0.9);
-    TestAssert::assertInstanceOf('LLM', $llm);
-});
-
-$runner->addTest('LLM fluent setters', function() {
-    $llm = (new LLM('openai:gpt-4o'))
-        ->setTemperature(0.8)
-        ->setMaxTokens(500)
-        ->setTopP(0.9);
-    TestAssert::assertInstanceOf('LLM', $llm);
-});
+$runner->addTest('LLM max tokens', [LLMTest::class, 'testSetMaxTokens']);
+$runner->addTest('LLM rejects removed sampling options', [LLMTest::class, 'testSamplingOptionsRejected']);
+$runner->addTest('Sampling setters removed', [LLMTest::class, 'testSamplingSettersRemoved']);
 
 $runner->addTest('LLM withOptions', function() {
     $llm = new LLM('openai:gpt-4o', [
@@ -162,30 +149,13 @@ $runner->addTest('LLM withOptions', function() {
     TestAssert::assertInstanceOf('LLM', $llm);
 });
 
-$runner->addTest('LLM withOptions', function() {
-    $llm = new LLM('openai:gpt-4o');
-    $llm->withOptions([
-        'temperature' => 0.7,
-        'max_tokens' => 1000
-    ]);
-    TestAssert::assertInstanceOf('LLM', $llm);
-});
+$runner->addTest('LLM withOptions fluent', [LLMTest::class, 'testWithOptions']);
 
 $runner->addTest('LLM fluent setters', function() {
     $llm = (new LLM('openai:gpt-4o'))
-        ->setTemperature(0.8)
         ->setMaxTokens(500)
-        ->setTopP(0.9);
-    TestAssert::assertInstanceOf('LLM', $llm);
-});
-
-$runner->addTest('LLM withOptions fluent', function() {
-    $llm = (new LLM('openai:gpt-4o'))
-        ->withOptions([
-            'temperature' => 0.7,
-            'max_tokens' => 1000,
-            'top_p' => 0.9
-        ]);
+        ->setFrequencyPenalty(0.5)
+        ->setPresencePenalty(0.5);
     TestAssert::assertInstanceOf('LLM', $llm);
 });
 
